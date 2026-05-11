@@ -39,6 +39,13 @@ public class CustomerController {
                 .orElse(ResponseEntity.notFound().build());
     }
 
+    @GetMapping("/by-email/{email}")
+    public ResponseEntity<CustomerResponse> getCustomerByEmail(@PathVariable String email) {
+        return customerRepository.findByEmail(Email.of(email))
+                .map(customer -> ResponseEntity.ok(CustomerResponse.from(customer)))
+                .orElse(ResponseEntity.notFound().build());
+    }
+
     // DTO para request
     public static class CreateCustomerRequest {
         private String firstName;
