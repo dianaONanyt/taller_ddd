@@ -2,17 +2,9 @@ package com.tallerbase.taller.web;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
-import com.tallerbase.taller.customer.domain.Customer;
-import com.tallerbase.taller.customer.domain.CustomerId;
-import com.tallerbase.taller.customer.domain.CustomerRepository;
-import com.tallerbase.taller.customer.domain.Email;
+import com.tallerbase.taller.customer.domain.*;
 
 @RestController
 @RequestMapping("/api/customers")
@@ -26,7 +18,12 @@ public class CustomerController {
     @PostMapping
     public ResponseEntity<CustomerResponse> createCustomer(@RequestBody CreateCustomerRequest request) {
         try {
-            Customer customer = Customer.create(request.getName(), Email.of(request.getEmail()));
+            Customer customer = Customer.create(
+                    Firstname.of(request.getFirstName()),
+                    Lastname.of(request.getLastName()),
+                    Phone.of(request.getPhone()),
+                    Address.of(request.getAddress()),
+                    Email.of(request.getEmail()));
             Customer saved = customerRepository.save(customer);
             return ResponseEntity.status(HttpStatus.CREATED)
                     .body(CustomerResponse.from(saved));
@@ -42,16 +39,44 @@ public class CustomerController {
                 .orElse(ResponseEntity.notFound().build());
     }
 
+    // DTO para request
     public static class CreateCustomerRequest {
-        private String name;
+        private String firstName;
+        private String lastName;
+        private String address;
+        private String phone;
         private String email;
 
-        public String getName() {
-            return name;
+        public String getFirstName() {
+            return firstName;
         }
 
-        public void setName(String name) {
-            this.name = name;
+        public void setFirstName(String firstName) {
+            this.firstName = firstName;
+        }
+
+        public String getLastName() {
+            return lastName;
+        }
+
+        public void setLastName(String lastName) {
+            this.lastName = lastName;
+        }
+
+        public String getAddress() {
+            return address;
+        }
+
+        public void setAddress(String address) {
+            this.address = address;
+        }
+
+        public String getPhone() {
+            return phone;
+        }
+
+        public void setPhone(String phone) {
+            this.phone = phone;
         }
 
         public String getEmail() {
@@ -63,15 +88,22 @@ public class CustomerController {
         }
     }
 
+    // DTO para response
     public static class CustomerResponse {
         private String id;
-        private String name;
+        private String firstName;
+        private String lastName;
+        private String address;
+        private String phone;
         private String email;
 
         public static CustomerResponse from(Customer customer) {
             CustomerResponse response = new CustomerResponse();
             response.id = customer.getId().getValue();
-            response.name = customer.getName();
+            response.firstName = customer.getFirstname().getValue();
+            response.lastName = customer.getLastname().getValue();
+            response.address = customer.getAddress().getValue();
+            response.phone = customer.getPhone().getValue();
             response.email = customer.getEmail().getValue();
             return response;
         }
@@ -80,8 +112,20 @@ public class CustomerController {
             return id;
         }
 
-        public String getName() {
-            return name;
+        public String getFirstName() {
+            return firstName;
+        }
+
+        public String getLastName() {
+            return lastName;
+        }
+
+        public String getAddress() {
+            return address;
+        }
+
+        public String getPhone() {
+            return phone;
         }
 
         public String getEmail() {
