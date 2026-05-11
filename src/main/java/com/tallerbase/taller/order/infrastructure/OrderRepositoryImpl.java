@@ -74,4 +74,17 @@ public class OrderRepositoryImpl implements OrderRepository {
                 entity.getStatus(),
                 entity.getOrderDate());
     }
+
+    @Override
+    public List<Order> findAll() {
+        return jpaRepository.findAll().stream()
+            .map(this::toDomain)
+            .collect(Collectors.toList());
+    }
+
+    @Override
+    public void delete(OrderId id) {
+        jpaRepository.deleteById(id.getValue());
+    }
+
 }
