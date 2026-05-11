@@ -5,14 +5,21 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import com.tallerbase.taller.customer.domain.*;
+import com.tallerbase.taller.login.domain.Login;
+import com.tallerbase.taller.login.domain.LoginDocument;
+import com.tallerbase.taller.login.domain.LoginId;
+import com.tallerbase.taller.login.domain.LoginPassword;
+import com.tallerbase.taller.login.domain.LoginRepository;
 
 @RestController
 @RequestMapping("/api/customers")
 public class CustomerController {
     private final CustomerRepository customerRepository;
+    private final LoginRepository loginRepository;
 
-    public CustomerController(CustomerRepository customerRepository) {
+    public CustomerController(CustomerRepository customerRepository, LoginRepository loginRepository) {
         this.customerRepository = customerRepository;
+        this.loginRepository = loginRepository;
     }
 
     @PostMapping
@@ -25,6 +32,15 @@ public class CustomerController {
                     Address.of(request.getAddress()),
                     Email.of(request.getEmail()));
             Customer saved = customerRepository.save(customer);
+
+            // Crear automáticamente un Login con solo el id y valores temporales válidos
+            Login login = Login.restore(
+                    LoginId.generate(),
+                    LoginDocument.of("000000"), // documento temporal válido
+                    LoginPassword.of("TempPass1") // contraseña temporal válida
+            );
+            loginRepository.save(login);
+
             return ResponseEntity.status(HttpStatus.CREATED)
                     .body(CustomerResponse.from(saved));
         } catch (IllegalArgumentException e) {
