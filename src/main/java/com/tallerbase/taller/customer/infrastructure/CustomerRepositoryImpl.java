@@ -2,10 +2,7 @@ package com.tallerbase.taller.customer.infrastructure;
 
 import org.springframework.stereotype.Repository;
 
-import com.tallerbase.taller.customer.domain.Customer;
-import com.tallerbase.taller.customer.domain.CustomerId;
-import com.tallerbase.taller.customer.domain.CustomerRepository;
-import com.tallerbase.taller.customer.domain.Email;
+import com.tallerbase.taller.customer.domain.*;
 import java.util.Optional;
 
 @Repository
@@ -20,8 +17,11 @@ public class CustomerRepositoryImpl implements CustomerRepository {
     public Customer save(Customer customer) {
         CustomerEntity entity = new CustomerEntity(
                 customer.getId().getValue(),
-                customer.getName(),
-                customer.getEmail().getValue());
+                customer.getFirstname().getValue(),
+                customer.getLastname().getValue(),
+                customer.getEmail().getValue(),
+                customer.getAddress().getValue(),
+                customer.getPhone().getValue());
         jpaRepository.save(entity);
         return customer;
     }
@@ -41,7 +41,10 @@ public class CustomerRepositoryImpl implements CustomerRepository {
     private Customer toDomain(CustomerEntity entity) {
         return Customer.restore(
                 CustomerId.of(entity.getId()),
-                entity.getName(),
+                Firstname.of(entity.getFirstName()),
+                Lastname.of(entity.getLastName()),
+                Phone.of(entity.getPhone()),
+                Address.of(entity.getAddress()),
                 Email.of(entity.getEmail()));
     }
 }
