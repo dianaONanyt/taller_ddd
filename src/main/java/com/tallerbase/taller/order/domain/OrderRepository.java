@@ -11,4 +11,8 @@ public interface OrderRepository {
 
     List<Order> findByCustomerId(CustomerId customerId);
 
+    List<Order> findAll();
+
+    void delete(OrderId id);
+
 }
